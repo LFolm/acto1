@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#141720" />
+  <meta name="description" content="Aventura gráfica educativa sobre el proceso de Jesús en el siglo I, ambientada en enclaves históricos de Puente Genil." />
+  <title>El Sello y el Rostrillo · Acto I (Puente Genil / Siglo I)</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="./styles/main.css" />
+  <link rel="stylesheet" href="./styles/components.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- PANTALLA DE INICIO -->
+    <section id="title-screen" class="screen screen-active" aria-labelledby="game-title">
+      <div class="title-backdrop" id="title-artwork" aria-hidden="true"></div>
+      <div class="title-card">
+        <p class="eyebrow">Aventura gráfica histórica · Acto I (Prototipo jugable)</p>
+        <h1 id="game-title">El Sello y el Rostrillo</h1>
+        <p class="subtitle">Actas de Jerusalén a través del patrimonio de <strong>Puente Genil</strong></p>
+
+        <p class="intro-copy">
+          Madrugada de Pascua, año 30 d. C. Eres <strong>Yonatán ben Matatías</strong>, joven aprendiz de escriba.
+          Tu misión no es cambiar la historia, sino documentar con rigor qué sucedió entre el prendimiento y el amanecer,
+          distinguiendo <em>historia verificable</em>, <em>relato evangélico</em> y <em>tradición local</em>.
+        </p>
+
+        <div class="mode-selector" role="radiogroup" aria-label="Selecciona itinerario pedagógico">
+          <p class="selector-label">Elige tu modo de lectura y análisis:</p>
+          <div class="mode-grid">
+            <button type="button" class="mode-btn" data-mode="support" aria-pressed="false">
+              <strong>Apoyo</strong>
+              <span>Texto guiado, pistas y etiquetas visibles</span>
+            </button>
+            <button type="button" class="mode-btn is-selected" data-mode="standard" aria-pressed="true">
+              <strong>Estándar</strong>
+              <span>Nivel Bachillerato y análisis crítico</span>
+            </button>
+            <button type="button" class="mode-btn" data-mode="challenge" aria-pressed="false">
+              <strong>Desafío</strong>
+              <span>Fuentes primarias (Josefo, Filón, Mishná)</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="title-actions">
+          <button type="button" id="btn-start" class="btn btn-primary btn-lg">Comenzar Acto I</button>
+          <button type="button" id="btn-continue" class="btn btn-secondary hidden">Continuar partida guardada</button>
+        </div>
+
+        <p class="credits-note">
+          Escenarios locales adaptados al s. I: Villa Romana de Fuente Álamo · Castillo Anzur · Puente de Miragenil
+        </p>
+      </div>
+    </section>
+
+    <!-- PANTALLA PRINCIPAL DE JUEGO -->
+    <section id="game-screen" class="screen" aria-label="Área de juego">
+      <!-- BARRA SUPERIOR COMPACTA -->
+      <header class="hud-bar">
+        <div class="hud-location">
+          <span id="hud-act-badge" class="badge-act">Acto I · 1/3</span>
+          <div class="hud-titles">
+            <h2 id="hud-scene-title">La antesala de Anás</h2>
+            <button type="button" id="btn-heritage" class="heritage-pill" title="Ver relación con Puente Genil">
+              <span aria-hidden="true">🏛</span> <span id="hud-pg-place">Villa Romana de Fuente Álamo</span>
+            </button>
+          </div>
+        </div>
+
+        <nav class="hud-tools" aria-label="Herramientas del escriba">
+          <button type="button" id="btn-notebook" class="icon-btn" aria-label="Abrir Cuaderno de Fuentes">
+            <span aria-hidden="true">📜</span>
+            <span class="btn-label">Códice</span>
+            <span id="clue-count" class="count-pill">0</span>
+          </button>
+          <button type="button" id="btn-glossary" class="icon-btn" aria-label="Abrir Glosario">
+            <span aria-hidden="true">📖</span>
+            <span class="btn-label">Glosario</span>
+          </button>
+          <button type="button" id="btn-sources" class="icon-btn hidden" aria-label="Abrir Fuentes Primarias">
+            <span aria-hidden="true">⚖️</span>
+            <span class="btn-label">Fuentes</span>
+          </button>
+          <button type="button" id="btn-settings" class="icon-btn" aria-label="Accesibilidad y ajustes">
+            <span aria-hidden="true">⚙️</span>
+          </button>
+        </nav>
+      </header>
+
+      <!-- BARRA DE PROGRESO DE ESCENA -->
+      <div class="scene-progress-strip" aria-live="polite">
+        <span id="scene-objective">Explora los puntos iluminados del escenario (0/3 pistas)</span>
+        <div class="scene-nav-dots" id="scene-dots" aria-hidden="true"></div>
+      </div>
+
+      <!-- ESCENARIO VISUAL INTERACTIVO (SVG + HOTSPOTS TÁCTILES) -->
+      <main class="play-layout">
+        <div class="stage-wrapper" id="stage-wrapper">
+          <div id="scene-artwork" class="scene-artwork" role="img" aria-label="Ilustración del escenario"></div>
+          <div id="hotspots-layer" class="hotspots-layer" aria-label="Elementos interactivos de la escena"></div>
+          <div id="stage-toast" class="stage-toast hidden" role="status" aria-live="polite"></div>
+        </div>
+
+        <!-- PANEL DE DIÁLOGO, DECISIONES Y PUZLES -->
+        <section id="interaction-panel" class="interaction-panel" aria-live="polite">
+          <div id="dialogue-view" class="dialogue-view">
+            <div class="speaker-row">
+              <span id="speaker-name" class="speaker-tag">Narración</span>
+              <div class="dialogue-utility">
+                <button type="button" id="btn-speak" class="mini-btn" title="Escuchar texto en voz alta" aria-label="Leer texto en voz alta">
+                  🔊 Escuchar
+                </button>
+              </div>
+            </div>
+            <div id="dialogue-text" class="dialogue-text"></div>
+            <div id="epistemic-banner" class="epistemic-banner hidden"></div>
+            <div id="choices-container" class="choices-container"></div>
+          </div>
+
+          <div id="puzzle-view" class="puzzle-view hidden"></div>
+        </section>
+      </main>
+    </section>
+
+    <!-- PANTALLA DE CIERRE DEL ACTO I E INFORME -->
+    <section id="summary-screen" class="screen" aria-labelledby="summary-title">
+      <div class="summary-card">
+        <p class="eyebrow">Fin del Acto I · Actas compiladas</p>
+        <h2 id="summary-title">El alba despunta sobre el puente</h2>
+        <p id="summary-lead" class="intro-copy"></p>
+
+        <div id="summary-stats" class="stats-grid"></div>
+
+        <div id="challenge-reflection-box" class="reflection-box hidden">
+          <label for="reflection-input"><strong>Síntesis de Desafío (DOK 3–4):</strong> ¿Por qué es arriesgado afirmar que el proceso nocturno violó «la ley oficial del Sanedrín» sin matizar la fecha de la Mishná?</label>
+          <textarea id="reflection-input" rows="4" placeholder="Escribe tu argumentación basada en las fuentes analizadas..."></textarea>
+        </div>
+
+        <div class="summary-clues">
+          <h3>Resumen de evidencias en tu Códice</h3>
+          <ul id="summary-clue-list" class="clue-summary-list"></ul>
+        </div>
+
+        <div class="summary-actions">
+          <button type="button" id="btn-download-report" class="btn btn-primary">Descargar Acta (.txt)</button>
+          <button type="button" id="btn-copy-report" class="btn btn-secondary">Copiar al portapapeles</button>
+          <button type="button" id="btn-replay" class="btn btn-ghost">Volver al menú inicial</button>
+        </div>
+        <p id="report-status" class="status-msg" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL GENÉRICO (CUADERNO, GLOSARIO, FUENTES, PATRIMONIO, AJUSTES) -->
+  <div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-sheet">
+      <header class="modal-header">
+        <h3 id="modal-title">Panel</h3>
+        <button type="button" id="btn-close-modal" class="close-btn" aria-label="Cerrar ventana">✕</button>
+      </header>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- SCRIPTS MODULARES (compatibles con GitHub Pages y apertura local offline) -->
+  <script src="./data/glossary.js"></script>
+  <script src="./data/sources_challenge.js"></script>
+  <script src="./data/act1_scenes.js"></script>
+  <script src="./src/artwork.js"></script>
+  <script src="./src/state.js"></script>
+  <script src="./src/ui.js"></script>
+  <script src="./src/puzzleEngine.js"></script>
+  <script src="./src/main.js"></script>
+</body>
+</html>

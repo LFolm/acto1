@@ -1,0 +1,10 @@
+{
+  "name": "El Sello y el Rostrillo — Acto I",
+  "short_name": "Sello y Rostrillo",
+  "description": "Aventura gráfica educativa ambientada en enclaves históricos de Puente Genil reinterpretados en la Judea del siglo I.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#11131a",
+  "theme_color": "#1c202c",
+  "lang": "es"
+}
